@@ -695,6 +695,9 @@ function download(blob,filename){
   setTimeout(function(){URL.revokeObjectURL(url);},1500);
 }
 
+// GA4: đo lượt chuyển đổi (tải ảnh sạch). Guard để không lỗi khi bị chặn.
+function trackEvent(name,params){ try{ if(typeof gtag==='function') gtag('event',name,params||{}); }catch(e){} }
+
 function doClean(){
   if(!current) return;
   var meta=document.getElementById('optMeta').checked, re=document.getElementById('optReenc').checked;
@@ -714,6 +717,7 @@ function doClean(){
         if(!blob){ note.textContent='Lỗi khi tạo ảnh. Thử định dạng khác.'; return; }
         var fn=baseName(current.file.name)+'-pixclean.'+extFor(mime);
         download(blob,fn);
+        trackEvent('download', {method:'reencode_pixel', file_format:extFor(mime), image_count:1});
         finishNote(current.file.size, blob.size, true);
       }, mime, mime==='image/png'?undefined:qual);
     };
@@ -727,6 +731,7 @@ function doClean(){
     var blob=new Blob([out],{type:type});
     var ext = current.parsed.format==='PNG'?'png':current.parsed.format==='JPEG'?'jpg':'webp';
     download(blob, baseName(current.file.name)+'-clean.'+ext);
+    trackEvent('download', {method:'strip_metadata', file_format:ext, image_count:1});
     finishNote(current.file.size, blob.size, false);
   }
 }
