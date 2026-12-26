@@ -485,8 +485,30 @@ function parsePNG(u8){
   };
 }
 
+// Hướng xoay (1-8) ghi trong segment EXIF của JPEG; o = vị trí marker. Không đọc được -> 1.
+function exifOrientation(u8,o,segEnd){
+  var t=o+10; // FFE1 + độ dài + "Exif\0\0"
+  if(t+8>segEnd) return 1;
+  var le=u8[t]===0x49;
+  function u16(p){ return le ? u8[p]|u8[p+1]<<8 : u8[p]<<8|u8[p+1]; }
+  function u32(p){ return le ? (u16(p)+u16(p+2)*65536) : (u16(p)*65536+u16(p+2)); }
+  var ifd=t+u32(t+4);
+  if(ifd+2>segEnd) return 1;
+  for(var n=u16(ifd),k=0;k<n;k++){
+    var e=ifd+2+k*12;
+    if(e+12>segEnd) return 1;
+    if(u16(e)===0x0112){ var v=u16(e+8); return v>=1&&v<=8?v:1; }
+  }
+  return 1;
+}
+// Segment EXIF tối thiểu, chỉ chứa hướng xoay. Thiếu nó, ảnh chụp dọc bằng điện thoại sẽ nằm ngang.
+function orientationSegment(v){
+  return new Uint8Array([0xFF,0xE1,0,34, 0x45,0x78,0x69,0x66,0,0, 0x4D,0x4D,0,42,0,0,0,8, 0,1, 0x01,0x12,0,3,0,0,0,1,0,v,0,0, 0,0,0,0]);
+}
+function sameBytes(u8,o,seg){ for(var i=0;i<seg.length;i++) if(u8[o+i]!==seg[i]) return false; return true; }
+
 function parseJPEG(u8){
-  var findings=[], i=2, ok=(u8[0]===0xFF&&u8[1]===0xD8), segments=[];
+  var findings=[], i=2, ok=(u8[0]===0xFF&&u8[1]===0xD8), segments=[], oriKept=false;
   if(!ok) return null;
   while(i+4<=u8.length){
     if(u8[i]!==0xFF){ ok=false; break; }
@@ -501,9 +523,13 @@ function parseJPEG(u8){
     var segEnd=i+2+len;
     if(len<2 || segEnd>u8.length){ ok=false; break; }
     var payloadStr=bytesToLatin1(u8,i+4,Math.min(len-2,4096));
-    var isMeta=false, label='', detail='', ai=[];
+    var isMeta=false, label='', detail='', ai=[], replace=null;
     if(marker===0xE1){ // APP1
-      if(payloadStr.indexOf('Exif')===0){ isMeta=true; label='Dữ liệu EXIF'; detail='Máy ảnh, ngày chụp, có thể gồm toạ độ GPS'; if(/gps/i.test(payloadStr)) detail='⚠ Chứa toạ độ GPS + thông tin máy chụp'; }
+      if(payloadStr.indexOf('Exif')===0){
+        var ori=exifOrientation(u8,i,segEnd);
+        if(ori>1&&!oriKept){ replace=orientationSegment(ori); oriKept=true; }
+        isMeta=!(replace&&segEnd-i===replace.length&&sameBytes(u8,i,replace)); // chỉ có hướng xoay = đã sạch
+        label='Dữ liệu EXIF'; detail='Máy ảnh, ngày chụp, có thể gồm toạ độ GPS'; if(/gps/i.test(payloadStr)) detail='⚠ Chứa toạ độ GPS + thông tin máy chụp'; }
       else if(payloadStr.toLowerCase().indexOf('http://ns.adobe.com/xap')>=0||payloadStr.toLowerCase().indexOf('xmpmeta')>=0){ isMeta=true; label='XMP metadata'; ai=scanAI(payloadStr); detail=ai.length?('Khai báo: '+describeAI(ai).join(', ')):'Thông tin chỉnh sửa / phần mềm'; }
       else { isMeta=true; label='APP1'; detail='Metadata ứng dụng'; }
     } else if(marker===0xEB){ // APP11 JUMBF / C2PA
@@ -520,7 +546,7 @@ function parseJPEG(u8){
       isMeta=true; label='Chú thích (COM)'; detail=payloadStr.slice(0,60)||'Ghi chú ẩn'; ai=scanAI(payloadStr);
     }
     if(ai&&ai.length){ isMeta=true; }
-    segments.push({keep:!isMeta, start:i, end:segEnd, marker:marker});
+    segments.push({keep:!isMeta, start:i, end:segEnd, marker:marker, replace:replace});
     if(isMeta){ findings.push({label:label,type:(ai&&ai.length)?'ai':'meta',detail:detail,size:len-2,ai:(ai&&ai.length)>0}); }
     i=segEnd;
   }
@@ -531,7 +557,7 @@ function parseJPEG(u8){
     findings:findings,
     clean:function(){
       var parts=[u8.subarray(0,2)]; // SOI
-      for(var s=0;s<segments.length;s++){ if(segments[s].keep) parts.push(u8.subarray(segments[s].start,segments[s].end)); }
+      for(var s=0;s<segments.length;s++){ if(segments[s].keep) parts.push(u8.subarray(segments[s].start,segments[s].end)); else if(segments[s].replace) parts.push(segments[s].replace); }
       var total=0; for(var t=0;t<parts.length;t++) total+=parts[t].length;
       var out=new Uint8Array(total),p=0;
       for(var q=0;q<parts.length;q++){ out.set(parts[q],p); p+=parts[q].length; }
