@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xoá dấu vết AI &amp; metadata khỏi ảnh (C2PA, EXIF) – PixClean | VIG Digital</title>
 <meta name="description" content="Công cụ online xoá chữ ký AI (C2PA/Content Credentials), EXIF, GPS, watermark khỏi ảnh PNG/JPG/WEBP — xử lý 100% trong trình duyệt, ảnh không rời khỏi máy bạn. PixClean by VIG Digital.">
+<link rel="canonical" href="https://tools.vigdigital.com/pixclean/">
 <!-- Google Analytics 4 (VIG Tools) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BGH49D7XMW"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BGH49D7XMW');</script>
@@ -718,6 +719,7 @@ function doClean(){
         var fn=baseName(current.file.name)+'-pixclean.'+extFor(mime);
         download(blob,fn);
         trackEvent('download', {method:'reencode_pixel', file_format:extFor(mime), image_count:1});
+        if(window.vigRecordDownload) vigRecordDownload('pixclean','single',extFor(mime),1); // đếm tự chủ (admin)
         finishNote(current.file.size, blob.size, true);
       }, mime, mime==='image/png'?undefined:qual);
     };
@@ -732,6 +734,7 @@ function doClean(){
     var ext = current.parsed.format==='PNG'?'png':current.parsed.format==='JPEG'?'jpg':'webp';
     download(blob, baseName(current.file.name)+'-clean.'+ext);
     trackEvent('download', {method:'strip_metadata', file_format:ext, image_count:1});
+    if(window.vigRecordDownload) vigRecordDownload('pixclean','single',ext,1); // đếm tự chủ (admin)
     finishNote(current.file.size, blob.size, false);
   }
 }
