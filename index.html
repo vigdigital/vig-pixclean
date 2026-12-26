@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xoá dấu vết AI &amp; metadata khỏi ảnh (C2PA, EXIF) – PixClean | VIG Digital</title>
 <meta name="description" content="Công cụ online xoá chữ ký AI (C2PA/Content Credentials), EXIF, GPS, watermark khỏi ảnh PNG/JPG/WEBP — xử lý 100% trong trình duyệt, ảnh không rời khỏi máy bạn. PixClean by VIG Digital.">
+<link rel="canonical" href="https://tools.vigdigital.com/pixclean/">
 <!-- Google Analytics 4 (VIG Tools) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BGH49D7XMW"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BGH49D7XMW');</script>
@@ -168,6 +169,10 @@ a{color:var(--gold)}
 .btn svg{width:18px;height:18px}
 .result-note{font-size:13px;color:var(--muted)}
 .result-note.done{color:var(--success);font-weight:600}
+.btn[hidden],.ios-save[hidden]{display:none}
+.ios-save{margin-top:16px;padding:14px;border:1px solid var(--hairline-strong);border-radius:12px;background:var(--surface)}
+.ios-save p{margin:0 0 10px;font-size:14px;color:var(--ink)}
+.ios-save img{display:block;width:100%;height:auto;border-radius:8px;-webkit-touch-callout:default}
 .result-note b{color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* footer note */
@@ -315,7 +320,16 @@ a{color:var(--gold)}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         <span id="cleanLabel">Làm sạch &amp; tải về</span>
       </button>
-      <span class="result-note" id="doneNote"></span>
+      <button class="btn ghost" id="saveBtn" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+        <span>Lưu vào Ảnh</span>
+      </button>
+      <span class="result-note" id="doneNote" role="status"></span>
+    </div>
+    <!-- iOS không hỗ trợ bảng chia sẻ (vd. trình duyệt trong app chat): nhấn giữ ảnh để lưu -->
+    <div class="ios-save" id="iosSave" hidden>
+      <p><b>Nhấn giữ ảnh bên dưới</b>, rồi chọn <b>Lưu vào Ảnh</b>.</p>
+      <img id="iosSaveImg" alt="Ảnh đã làm sạch">
     </div>
   </section>
 
@@ -471,8 +485,30 @@ function parsePNG(u8){
   };
 }
 
+// Hướng xoay (1-8) ghi trong segment EXIF của JPEG; o = vị trí marker. Không đọc được -> 1.
+function exifOrientation(u8,o,segEnd){
+  var t=o+10; // FFE1 + độ dài + "Exif\0\0"
+  if(t+8>segEnd) return 1;
+  var le=u8[t]===0x49;
+  function u16(p){ return le ? u8[p]|u8[p+1]<<8 : u8[p]<<8|u8[p+1]; }
+  function u32(p){ return le ? (u16(p)+u16(p+2)*65536) : (u16(p)*65536+u16(p+2)); }
+  var ifd=t+u32(t+4);
+  if(ifd+2>segEnd) return 1;
+  for(var n=u16(ifd),k=0;k<n;k++){
+    var e=ifd+2+k*12;
+    if(e+12>segEnd) return 1;
+    if(u16(e)===0x0112){ var v=u16(e+8); return v>=1&&v<=8?v:1; }
+  }
+  return 1;
+}
+// Segment EXIF tối thiểu, chỉ chứa hướng xoay. Thiếu nó, ảnh chụp dọc bằng điện thoại sẽ nằm ngang.
+function orientationSegment(v){
+  return new Uint8Array([0xFF,0xE1,0,34, 0x45,0x78,0x69,0x66,0,0, 0x4D,0x4D,0,42,0,0,0,8, 0,1, 0x01,0x12,0,3,0,0,0,1,0,v,0,0, 0,0,0,0]);
+}
+function sameBytes(u8,o,seg){ for(var i=0;i<seg.length;i++) if(u8[o+i]!==seg[i]) return false; return true; }
+
 function parseJPEG(u8){
-  var findings=[], i=2, ok=(u8[0]===0xFF&&u8[1]===0xD8), segments=[];
+  var findings=[], i=2, ok=(u8[0]===0xFF&&u8[1]===0xD8), segments=[], oriKept=false;
   if(!ok) return null;
   while(i+4<=u8.length){
     if(u8[i]!==0xFF){ ok=false; break; }
@@ -487,9 +523,13 @@ function parseJPEG(u8){
     var segEnd=i+2+len;
     if(len<2 || segEnd>u8.length){ ok=false; break; }
     var payloadStr=bytesToLatin1(u8,i+4,Math.min(len-2,4096));
-    var isMeta=false, label='', detail='', ai=[];
+    var isMeta=false, label='', detail='', ai=[], replace=null;
     if(marker===0xE1){ // APP1
-      if(payloadStr.indexOf('Exif')===0){ isMeta=true; label='Dữ liệu EXIF'; detail='Máy ảnh, ngày chụp, có thể gồm toạ độ GPS'; if(/gps/i.test(payloadStr)) detail='⚠ Chứa toạ độ GPS + thông tin máy chụp'; }
+      if(payloadStr.indexOf('Exif')===0){
+        var ori=exifOrientation(u8,i,segEnd);
+        if(ori>1&&!oriKept){ replace=orientationSegment(ori); oriKept=true; }
+        isMeta=!(replace&&segEnd-i===replace.length&&sameBytes(u8,i,replace)); // chỉ có hướng xoay = đã sạch
+        label='Dữ liệu EXIF'; detail='Máy ảnh, ngày chụp, có thể gồm toạ độ GPS'; if(/gps/i.test(payloadStr)) detail='⚠ Chứa toạ độ GPS + thông tin máy chụp'; }
       else if(payloadStr.toLowerCase().indexOf('http://ns.adobe.com/xap')>=0||payloadStr.toLowerCase().indexOf('xmpmeta')>=0){ isMeta=true; label='XMP metadata'; ai=scanAI(payloadStr); detail=ai.length?('Khai báo: '+describeAI(ai).join(', ')):'Thông tin chỉnh sửa / phần mềm'; }
       else { isMeta=true; label='APP1'; detail='Metadata ứng dụng'; }
     } else if(marker===0xEB){ // APP11 JUMBF / C2PA
@@ -506,7 +546,7 @@ function parseJPEG(u8){
       isMeta=true; label='Chú thích (COM)'; detail=payloadStr.slice(0,60)||'Ghi chú ẩn'; ai=scanAI(payloadStr);
     }
     if(ai&&ai.length){ isMeta=true; }
-    segments.push({keep:!isMeta, start:i, end:segEnd, marker:marker});
+    segments.push({keep:!isMeta, start:i, end:segEnd, marker:marker, replace:replace});
     if(isMeta){ findings.push({label:label,type:(ai&&ai.length)?'ai':'meta',detail:detail,size:len-2,ai:(ai&&ai.length)>0}); }
     i=segEnd;
   }
@@ -517,7 +557,7 @@ function parseJPEG(u8){
     findings:findings,
     clean:function(){
       var parts=[u8.subarray(0,2)]; // SOI
-      for(var s=0;s<segments.length;s++){ if(segments[s].keep) parts.push(u8.subarray(segments[s].start,segments[s].end)); }
+      for(var s=0;s<segments.length;s++){ if(segments[s].keep) parts.push(u8.subarray(segments[s].start,segments[s].end)); else if(segments[s].replace) parts.push(segments[s].replace); }
       var total=0; for(var t=0;t<parts.length;t++) total+=parts[t].length;
       var out=new Uint8Array(total),p=0;
       for(var q=0;q<parts.length;q++){ out.set(parts[q],p); p+=parts[q].length; }
@@ -595,8 +635,11 @@ document.getElementById('optMeta').addEventListener('change',updateCleanLabel);
 document.getElementById('reFormat').addEventListener('change',function(){ document.getElementById('qualWrap').style.display = this.value==='image/png'?'none':'flex'; });
 document.getElementById('reQual').addEventListener('input',function(){ document.getElementById('qualVal').textContent=this.value+'%'; });
 document.getElementById('cleanBtn').addEventListener('click',doClean);
+document.getElementById('saveBtn').addEventListener('click',function(){ shareReady(true); });
+['optMeta','optReenc','reFormat','reQual'].forEach(function(id){ document.getElementById(id).addEventListener('change',clearReady); });
 
 function reset(){
+  clearReady();
   current=null; fileInput.value=''; resultEl.classList.remove('show');
   document.getElementById('doneNote').textContent=''; document.getElementById('doneNote').className='result-note';
   window.scrollTo({top:0,behavior:'smooth'});
@@ -606,6 +649,7 @@ function handleFile(file){
   if(!/image\/(png|jpeg|webp)/.test(file.type) && !/\.(png|jpe?g|webp)$/i.test(file.name)){
     alert('Vui lòng chọn ảnh PNG, JPG hoặc WEBP.'); return;
   }
+  clearReady();
   bumpUsage(); // thả ảnh hợp lệ = tính 1 lượt
   var reader=new FileReader();
   reader.onload=function(){
@@ -678,8 +722,8 @@ function render(){
 function updateCleanLabel(){
   var meta=document.getElementById('optMeta').checked, re=document.getElementById('optReenc').checked;
   var lbl=document.getElementById('cleanLabel');
-  if(re) lbl.textContent='Xử lý lại & tải về';
-  else lbl.textContent='Làm sạch & tải về';
+  var action=IS_IOS?'lưu ảnh':'tải về';
+  lbl.textContent=(re?'Xử lý lại & ':'Làm sạch & ')+action;
   document.getElementById('cleanBtn').disabled = !meta && !re;
 }
 
@@ -695,11 +739,72 @@ function download(blob,filename){
   setTimeout(function(){URL.revokeObjectURL(url);},1500);
 }
 
+/* ---------- Lưu ảnh trên iPhone / iPad ----------
+   Safari iOS đưa <a download> vào app Tệp, không vào Ảnh. Muốn lưu vào Ảnh phải mở
+   bảng chia sẻ của hệ thống (Web Share) để người dùng chọn "Lưu hình ảnh". */
+var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); // iPadOS tự nhận là Mac
+var ready=null; // ảnh đã xử lý, đang chờ lưu: {file,url,done}
+
+function clearReady(){
+  if(ready&&ready.url) URL.revokeObjectURL(ready.url);
+  ready=null;
+  document.getElementById('saveBtn').hidden=true;
+  document.getElementById('iosSave').hidden=true;
+  document.getElementById('iosSaveImg').removeAttribute('src');
+}
+
+function setNote(text){
+  var note=document.getElementById('doneNote'); note.className='result-note'; note.textContent=text;
+}
+
+// Giao ảnh cho người dùng; done() chỉ chạy khi ảnh đã thực sự được giao.
+function deliver(blob,filename,done){
+  if(!IS_IOS){ download(blob,filename); done(); return; }
+  clearReady();
+  ready={file:new File([blob],filename,{type:blob.type}),url:null,done:done};
+  var canShare=false;
+  try{ canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[ready.file]})); }catch(e){}
+  if(canShare) shareReady(false); else showHoldToSave();
+}
+
+function shareReady(fromSaveBtn){
+  if(!ready) return;
+  var item=ready;
+  setNote('Chọn “Lưu hình ảnh” để lưu vào Ảnh.');
+  // Chỉ truyền files: kèm title/text có thể làm mất mục "Lưu hình ảnh".
+  navigator.share({files:[item.file]}).then(function(){
+    if(ready===item) clearReady();
+    item.done();
+  }).catch(function(err){
+    if(ready!==item) return;
+    var name=err&&err.name;
+    if(name==='InvalidStateError') return; // bảng chia sẻ đang mở
+    // Người dùng đóng bảng, hoặc xử lý lâu quá nên Safari đòi chạm lại
+    if(name==='AbortError' || (name==='NotAllowedError'&&!fromSaveBtn)){
+      document.getElementById('saveBtn').hidden=false;
+      setNote('Ảnh đã sẵn sàng. Bấm “Lưu vào Ảnh”, rồi chọn “Lưu hình ảnh”.');
+      return;
+    }
+    showHoldToSave();
+  });
+}
+
+function showHoldToSave(){
+  var item=ready;
+  item.url=URL.createObjectURL(item.file);
+  document.getElementById('saveBtn').hidden=true;
+  document.getElementById('iosSaveImg').src=item.url;
+  document.getElementById('iosSave').hidden=false;
+  item.done();
+  setNote('Ảnh đã sẵn sàng bên dưới.');
+}
+
 // GA4: đo lượt chuyển đổi (tải ảnh sạch). Guard để không lỗi khi bị chặn.
 function trackEvent(name,params){ try{ if(typeof gtag==='function') gtag('event',name,params||{}); }catch(e){} }
 
 function doClean(){
   if(!current) return;
+  var src=current;
   var meta=document.getElementById('optMeta').checked, re=document.getElementById('optReenc').checked;
   var note=document.getElementById('doneNote'); note.className='result-note'; note.textContent='Đang xử lý…';
 
@@ -714,11 +819,14 @@ function doClean(){
       var ctx=cv.getContext('2d'); ctx.drawImage(img,0,0);
       URL.revokeObjectURL(url);
       cv.toBlob(function(blob){
+        if(current!==src) return; // đã chọn ảnh khác trong lúc xử lý
         if(!blob){ note.textContent='Lỗi khi tạo ảnh. Thử định dạng khác.'; return; }
-        var fn=baseName(current.file.name)+'-pixclean.'+extFor(mime);
-        download(blob,fn);
-        trackEvent('download', {method:'reencode_pixel', file_format:extFor(mime), image_count:1});
-        finishNote(current.file.size, blob.size, true);
+        var fn=baseName(src.file.name)+'-pixclean.'+extFor(mime);
+        deliver(blob,fn,function(){
+          trackEvent('download', {method:'reencode_pixel', file_format:extFor(mime), image_count:1});
+          if(window.vigRecordDownload) vigRecordDownload('pixclean','single',extFor(mime),1); // đếm tự chủ (admin)
+          finishNote(src.file.size, blob.size, true);
+        });
       }, mime, mime==='image/png'?undefined:qual);
     };
     img.onerror=function(){ note.textContent='Không mở được ảnh để xử lý lại.'; };
@@ -730,16 +838,18 @@ function doClean(){
     var type = current.parsed.format==='PNG'?'image/png':current.parsed.format==='JPEG'?'image/jpeg':'image/webp';
     var blob=new Blob([out],{type:type});
     var ext = current.parsed.format==='PNG'?'png':current.parsed.format==='JPEG'?'jpg':'webp';
-    download(blob, baseName(current.file.name)+'-clean.'+ext);
-    trackEvent('download', {method:'strip_metadata', file_format:ext, image_count:1});
-    finishNote(current.file.size, blob.size, false);
+    deliver(blob, baseName(src.file.name)+'-clean.'+ext, function(){
+      trackEvent('download', {method:'strip_metadata', file_format:ext, image_count:1});
+      if(window.vigRecordDownload) vigRecordDownload('pixclean','single',ext,1); // đếm tự chủ (admin)
+      finishNote(src.file.size, blob.size, false);
+    });
   }
 }
 
 function finishNote(oldSize,newSize,re){
   var note=document.getElementById('doneNote'); note.className='result-note done';
   var saved=oldSize-newSize;
-  var msg='✓ Đã tải về · <b>'+fmtBytes(newSize)+'</b>';
+  var msg='✓ '+(IS_IOS?'Đã xong':'Đã tải về')+' · <b>'+fmtBytes(newSize)+'</b>';
   if(!re && saved>0) msg+=' (bỏ <b>'+fmtBytes(saved)+'</b> metadata)';
   note.innerHTML=msg;
 }
