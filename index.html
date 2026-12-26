@@ -1,418 +1,117 @@
 <!doctype html>
-<html lang="vi" data-theme="light">
+<!--
+  PixClean, công cụ miễn phí của VIG Digital · https://vigdigital.com
+  Nguồn: https://github.com/vigdigital/vig-pixclean (MIT, vui lòng giữ dòng ghi nguồn)
+-->
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xoá dấu vết AI &amp; metadata khỏi ảnh (C2PA, EXIF) – PixClean | VIG Digital</title>
-<meta name="description" content="Công cụ online xoá chữ ký AI (C2PA/Content Credentials), EXIF, GPS, watermark khỏi ảnh PNG/JPG/WEBP — xử lý 100% trong trình duyệt, ảnh không rời khỏi máy bạn. PixClean by VIG Digital.">
+<title>Xoá metadata ảnh và dấu vết AI (C2PA, EXIF) | PixClean</title>
+<meta name="description" content="Xoá metadata ảnh online miễn phí: gỡ chữ ký AI C2PA, EXIF, vị trí GPS, tên thiết bị khỏi JPG, PNG, WebP. Xử lý ngay trên trình duyệt, thử với ảnh của bạn.">
 <link rel="canonical" href="https://tools.vigdigital.com/pixclean/">
-<!-- Google Analytics 4 (VIG Tools) -->
+<meta name="author" content="VIG Digital">
+<meta name="theme-color" content="#F7F3EC">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VIG Tools">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://tools.vigdigital.com/pixclean/">
+<meta property="og:title" content="Xoá metadata ảnh và dấu vết AI (C2PA, EXIF) | PixClean">
+<meta property="og:description" content="Xoá metadata ảnh online miễn phí: gỡ chữ ký AI C2PA, EXIF, vị trí GPS, tên thiết bị khỏi JPG, PNG, WebP. Xử lý ngay trên trình duyệt, thử với ảnh của bạn.">
+<meta property="og:image" content="https://tools.vigdigital.com/shared/og/pixclean.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Xoá metadata ảnh và dấu vết AI (C2PA, EXIF) | PixClean">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/shared/icons/pixclean.svg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "PixClean", "url": "https://tools.vigdigital.com/pixclean/", "description": "Xoá metadata ảnh online miễn phí: gỡ chữ ký AI C2PA, EXIF, vị trí GPS, tên thiết bị khỏi JPG, PNG, WebP. Xử lý ngay trên trình duyệt, thử với ảnh của bạn.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "browserRequirements": "Trình duyệt có bật JavaScript", "inLanguage": "vi", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "VND"}, "publisher": {"@type": "Organization", "name": "VIG Digital", "url": "https://vigdigital.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "VIG Tools", "item": "https://tools.vigdigital.com/"}, {"@type": "ListItem", "position": 2, "name": "PixClean", "item": "https://tools.vigdigital.com/pixclean/"}]}]}</script>
+
+<!-- GA4 (chung mọi tool) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BGH49D7XMW"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BGH49D7XMW');</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-BGH49D7XMW');
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-
-<!-- Shared design system: design tokens + header + footer -->
-<link rel="stylesheet" href="/shared/vig-tools.css">
-<style>
-/* Alias: tool dùng --gold*; ánh xạ sang brand của design system (tokens ở vig-tools.css) */
-:root{ --gold:var(--brand); --gold-bright:var(--brand-bright); --gold-soft:var(--brand-soft); }
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  background:var(--ground);
-  color:var(--ink);
-  font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  font-size:16px;
-  line-height:1.55;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
-}
-.wrap{max-width:900px;margin:0 auto;padding:32px 20px 72px}
-a{color:var(--gold)}
-.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
-
-/* Hero copy */
-.hero{margin-bottom:26px}
-.hero h1{
-  font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(28px,5vw,40px);
-  line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;
-}
-.hero h1 .g{color:var(--gold)}
-.hero p{margin:0;color:var(--muted);font-size:16.5px}
-
-/* Dropzone */
-.drop{
-  margin-top:22px;border:1.5px dashed var(--hairline-strong);border-radius:var(--radius);
-  background:var(--surface-2);padding:44px 28px;text-align:center;cursor:pointer;
-  transition:border-color .18s,background .18s,transform .05s;
-}
-.drop:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold-soft) 45%,var(--surface-2))}
-.drop.drag{border-color:var(--gold);border-style:solid;background:color-mix(in srgb,var(--gold-soft) 70%,var(--surface))}
-.drop .ic{width:52px;height:52px;margin:0 auto 14px;color:var(--gold)}
-.drop .ic svg{width:100%;height:100%}
-.drop .dz-title{font-weight:600;font-size:17px;margin:0 0 5px}
-.drop .dz-hint{color:var(--muted);font-size:14px;margin:0}
-.drop .dz-formats{margin-top:12px;font-size:12px;color:var(--faint);letter-spacing:.04em;text-transform:uppercase}
-.usage{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px;color:var(--muted)}
-.usage svg{width:16px;height:16px;color:var(--brand);flex:none}
-.usage b{color:var(--brand);font-weight:600;font-variant-numeric:tabular-nums}
-
-/* Result card */
-.result{margin-top:24px;display:none;flex-direction:column;gap:18px}
-.result.show{display:flex}
-
-.verdict{
-  border-radius:var(--radius);padding:18px 20px;display:flex;gap:15px;align-items:flex-start;
-  border:1px solid transparent;
-}
-.verdict .vic{width:26px;height:26px;flex:none;margin-top:1px}
-.verdict .vic svg{width:100%;height:100%}
-.verdict h3{margin:0 0 3px;font-size:17px;font-weight:600;font-family:"Fraunces",Georgia,serif}
-.verdict p{margin:0;font-size:14.5px;line-height:1.5}
-.verdict.detected{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--ink)}
-.verdict.detected .vic{color:var(--warn)}
-.verdict.clean{background:var(--success-soft);border-color:color-mix(in srgb,var(--success) 30%,transparent)}
-.verdict.clean .vic{color:var(--success)}
-
-/* file card (horizontal) */
-.filecard{
-  display:flex;gap:16px;align-items:center;
-  border:1px solid var(--hairline);border-radius:var(--radius);background:var(--surface);
-  padding:14px 16px;box-shadow:var(--shadow);
-}
-.filecard .thumb{
-  width:92px;height:92px;flex:none;border-radius:var(--radius-sm);overflow:hidden;
-  background:
-    linear-gradient(45deg,var(--hairline) 25%,transparent 25%,transparent 75%,var(--hairline) 75%) 0 0/14px 14px,
-    linear-gradient(45deg,var(--hairline) 25%,var(--surface-2) 25%,var(--surface-2) 75%,var(--hairline) 75%) 7px 7px/14px 14px;
-  display:grid;place-items:center;
-}
-.filecard .thumb img{max-width:100%;max-height:100%;display:block}
-.filecard .fmeta{flex:1;min-width:0}
-.filecard .fname{color:var(--ink);font-weight:600;font-size:15px;line-height:1.35;word-break:break-word}
-.filecard .fstats{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:9px}
-.filecard .fstats .st{display:inline-flex;align-items:baseline;gap:7px;font-size:13px}
-.filecard .fstats .k{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-.filecard .fstats .v{color:var(--ink);font-weight:500}
-
-.panel{border:1px solid var(--hairline);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
-.panel .phead{padding:14px 18px;border-bottom:1px solid var(--hairline);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.panel .phead .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600}
-.panel .phead .count{font-size:12.5px;color:var(--muted)}
-
-.findings{list-style:none;margin:0;padding:0}
-.findings li{padding:13px 18px;border-bottom:1px solid var(--hairline);display:flex;gap:12px;align-items:flex-start}
-.findings li:last-child{border-bottom:none}
-.findings .chip{
-  flex:none;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
-  padding:3px 8px;border-radius:6px;margin-top:1px;white-space:nowrap;min-width:64px;text-align:center;
-}
-.chip.ai{background:var(--danger-soft);color:var(--danger)}
-.chip.meta{background:var(--gold-soft);color:var(--gold)}
-.chip.ok{background:var(--success-soft);color:var(--success)}
-.findings .ftxt{flex:1;min-width:0}
-.findings .ftxt .ft{font-weight:600;font-size:14.5px;line-height:1.35}
-.findings .ftxt .fd{font-size:13px;color:var(--muted);margin-top:2px;word-break:break-word}
-.findings .fsize{flex:none;font-size:12px;color:var(--faint);white-space:nowrap;margin-top:2px}
-.empty{padding:22px 18px;color:var(--muted);font-size:14px;text-align:center}
-
-/* Problem / Solution 2 columns */
-.solve-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-@media (max-width:720px){.solve-grid{grid-template-columns:1fr}}
-.panel.problem{
-  background:color-mix(in srgb,var(--warn-soft) 55%,var(--surface));
-  border-color:color-mix(in srgb,var(--warn) 24%,var(--hairline));
-}
-.panel.problem .phead{border-bottom-color:color-mix(in srgb,var(--warn) 20%,var(--hairline))}
-.panel.problem .phead .lbl{color:var(--warn)}
-.panel.problem .findings li{border-bottom-color:color-mix(in srgb,var(--warn) 15%,var(--hairline))}
-.panel.solution{
-  background:color-mix(in srgb,var(--success-soft) 55%,var(--surface));
-  border-color:color-mix(in srgb,var(--success) 24%,var(--hairline));
-}
-.panel.solution .phead{border-bottom-color:color-mix(in srgb,var(--success) 20%,var(--hairline))}
-.panel.solution .phead .lbl{color:var(--success)}
-.panel .phead .lbl .dot-ic{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle;background:currentColor}
-.solution-body{padding:6px 4px}
-
-/* Options */
-.opt{display:flex;gap:13px;padding:13px 16px;align-items:flex-start;cursor:pointer;border-radius:var(--radius-sm)}
-.panel.solution .opt:hover{background:color-mix(in srgb,#fff 40%,transparent)}
-:root[data-theme="dark"] .panel.solution .opt:hover,:root:not([data-theme="light"]) .panel.solution .opt:hover{background:color-mix(in srgb,#fff 8%,transparent)}
-.opt:hover{background:var(--surface-2)}
-.opt input{margin-top:3px;width:17px;height:17px;accent-color:var(--gold);flex:none;cursor:pointer}
-.opt .ot{font-weight:600;font-size:14.5px}
-.opt .od{font-size:13px;color:var(--muted);margin-top:1px}
-.suboptions{padding:2px 16px 14px 46px;display:none}
-.suboptions.show{display:block}
-.sub-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--muted)}
-.sub-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
-.sub-row select,.sub-row input[type=range]{accent-color:var(--gold)}
-.sub-row select{font-family:inherit;font-size:13px;padding:4px 8px;border-radius:7px;border:1px solid var(--hairline-strong);background:var(--surface);color:var(--ink)}
-#qualVal{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
-
-/* Actions */
-.actions{display:flex;flex-direction:column;gap:11px;align-items:center;text-align:center}
-.btn{
-  font-family:inherit;font-size:15px;font-weight:600;border-radius:11px;padding:13px 22px;cursor:pointer;
-  border:1px solid transparent;display:inline-flex;align-items:center;gap:9px;transition:transform .05s,box-shadow .15s,background .15s;
-}
-.btn:active{transform:translateY(1px)}
-.btn.primary{background:linear-gradient(150deg,var(--gold-bright),var(--gold));color:#fff;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--gold) 65%,transparent)}
-.btn.primary:hover{box-shadow:0 10px 26px -8px color-mix(in srgb,var(--gold) 75%,transparent)}
-.btn.ghost{background:var(--surface);border-color:var(--hairline-strong);color:var(--ink)}
-.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
-.btn svg{width:18px;height:18px}
-.result-note{font-size:13px;color:var(--muted)}
-.result-note.done{color:var(--success);font-weight:600}
-.btn[hidden],.ios-save[hidden]{display:none}
-.ios-save{margin-top:16px;padding:14px;border:1px solid var(--hairline-strong);border-radius:12px;background:var(--surface)}
-.ios-save p{margin:0 0 10px;font-size:14px;color:var(--ink)}
-.ios-save img{display:block;width:100%;height:auto;border-radius:8px;-webkit-touch-callout:default}
-.result-note b{color:var(--ink);font-variant-numeric:tabular-nums}
-
-/* footer note */
-.footnote{margin-top:34px;padding:16px 18px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--hairline);font-size:13px;color:var(--muted);line-height:1.6}
-.footnote b{color:var(--ink)}
-.footnote .wm{color:var(--warn);font-weight:600}
-
-/* Hero perks (3 dòng) */
-.perks{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
-@media (max-width:560px){.perks{grid-template-columns:1fr}}
-.perks li{display:flex;gap:9px;align-items:center;font-size:14.5px;color:var(--ink);line-height:1.35}
-.perks li svg{width:17px;height:17px;flex:none;color:var(--brand)}
-.perks li b{color:var(--ink);font-weight:600}
-
-/* Audit checklist */
-.audit{margin-top:20px;border:1px solid var(--hairline);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
-.audit .ahead{padding:18px 20px;border-bottom:1px solid var(--hairline);background:color-mix(in srgb,var(--gold-soft) 40%,var(--surface))}
-.audit .ahead .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:7px}
-.audit .ahead .eyebrow svg{width:14px;height:14px}
-.audit .ahead h3{font-family:"Fraunces",Georgia,serif;font-size:19px;font-weight:600;margin:7px 0 4px;letter-spacing:-.01em}
-.audit .ahead p{margin:0;font-size:13.5px;color:var(--muted);max-width:64ch}
-.audit-groups{display:flex;flex-direction:column}
-.agroup{padding:16px 20px;border-bottom:1px solid var(--hairline)}
-.agroup:last-child{border-bottom:none}
-.agroup h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:8px}
-.agroup h4 .num{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--gold);background:var(--gold-soft);border-radius:5px;padding:2px 6px;font-weight:500}
-.acheck{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.acheck li{position:relative;padding-left:25px;font-size:13px;line-height:1.5;color:var(--muted)}
-.acheck li svg{position:absolute;left:0;top:3px;width:15px;height:15px;color:var(--success)}
-.acheck li b{color:var(--ink);font-weight:600}
-.acheck li code{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--gold);overflow-wrap:anywhere}
-.audit .afoot{padding:13px 20px;font-size:12.5px;color:var(--faint);background:var(--surface-2);border-top:1px solid var(--hairline)}
-
-/* Customize header brand (PixClean · by VIG Digital · Star) — override logo shared */
-.hb-left{display:flex;align-items:center;gap:11px}
-.vig-header-brand .hb-name{font-family:"Fraunces",Georgia,serif;font-size:19px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.vig-header-brand .hb-by{font-size:12.5px;color:var(--muted);font-weight:400}
-.vig-header-brand .hb-ver{font-size:11.5px;font-weight:600;line-height:1;color:var(--brand);background:var(--brand-soft);border-radius:20px;padding:4px 8px;white-space:nowrap}
-.hb-sep{width:1px;height:16px;background:var(--hairline-strong);flex:none}
-.hb-star{display:flex;align-items:center;gap:11px;line-height:0}
-@media (max-width:560px){ .vig-header-brand .hb-by{display:none} }
-@media (max-width:480px){ .vig-header-brand .hb-ver{background:none;padding:0} .hb-sep{display:none} }
-@media (max-width:374px){ .vig-header-brand .hb-ver{display:none} }
-
-.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<link rel="stylesheet" href="/shared/vig-tools.css?v=20261226">
 </head>
 <body>
-<!-- Header (VIG Tools) & Footer tự động inject bởi /shared/vig-tools.js -->
-<div class="wrap">
+<main class="container tool-page">
+<section class="hero">
+<h1>Xoá metadata và dấu vết AI khỏi ảnh</h1>
+<p>PixClean xoá metadata ảnh như chữ ký C2PA, vị trí GPS và tên thiết bị trước khi bạn đăng. Chất lượng ảnh giữ nguyên.</p>
+</section>
 
-  <section class="hero">
-    <h1>Gỡ <span class="g">dấu vết AI</span> &amp; metadata khỏi ảnh của bạn.</h1>
-    <p>Ảnh tạo từ ChatGPT, Gemini, Firefly… mang theo chữ ký C2PA khai báo “tạo bởi AI”, cùng EXIF/GPS ẩn. VIG PixClean đọc và xoá sạch chúng — tất cả chạy trong trình duyệt, không upload đi đâu cả.</p>
-    <ul class="perks">
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><b>Ảnh trông tự nhiên hơn</b></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><b>Tránh bị gắn cờ khi đăng web</b></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><b>Giảm dung lượng ảnh</b></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><b>Xoá vị trí &amp; thiết bị (EXIF/GPS)</b></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><b>Ảnh sẵn sàng xuất bản</b></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><b>Nhanh, không cần cài app</b></li>
-    </ul>
-  </section>
-
-  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả ảnh vào đây">
-    <div class="ic" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
-      </svg>
-    </div>
-    <p class="dz-title">Kéo thả ảnh vào đây, hoặc bấm để chọn</p>
-    <p class="dz-hint">Chọn file rồi xem ngay những gì ẩn bên trong</p>
-    <div class="dz-formats">PNG · JPG · WEBP</div>
-    <input type="file" id="file" accept="image/png,image/jpeg,image/webp" class="sr">
-  </div>
-
-  <div class="usage" id="usage" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
-    Đã xử lý <b id="usageCount">–</b> ảnh
-  </div>
-
-  <section class="result" id="result" aria-live="polite">
-    <div class="verdict" id="verdict">
-      <div class="vic" id="verdictIcon"></div>
-      <div><h3 id="verdictTitle"></h3><p id="verdictText"></p></div>
-    </div>
-
-    <div class="filecard">
-      <div class="thumb"><img id="thumb" alt="Xem trước ảnh đã chọn"></div>
-      <div class="fmeta">
-        <div class="fname" id="mName"></div>
-        <div class="fstats">
-          <span class="st"><span class="k">Định dạng</span><span class="v mono" id="mType"></span></span>
-          <span class="st"><span class="k">Kích thước</span><span class="v mono" id="mDim"></span></span>
-          <span class="st"><span class="k">Dung lượng</span><span class="v mono" id="mSize"></span></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="solve-grid">
-      <div class="panel problem">
-        <div class="phead">
-          <span class="lbl"><span class="dot-ic"></span>Vấn đề · Phát hiện trong file</span>
-          <span class="count" id="fCount"></span>
-        </div>
-        <ul class="findings" id="findings"></ul>
-      </div>
-
-      <div class="panel solution">
-        <div class="phead">
-          <span class="lbl"><span class="dot-ic"></span>Giải pháp xử lý</span>
-        </div>
-        <div class="solution-body">
-          <label class="opt">
-            <input type="checkbox" id="optMeta" checked>
-            <div>
-              <div class="ot">Xoá toàn bộ metadata</div>
-              <div class="od">Loại bỏ C2PA, EXIF, GPS, XMP, IPTC, chú thích ẩn. Giữ nguyên pixel — không giảm chất lượng.</div>
-            </div>
-          </label>
-          <label class="opt">
-            <input type="checkbox" id="optReenc">
-            <div>
-              <div class="ot">Xử lý lại pixel <span style="color:var(--warn);font-weight:600">(chống watermark ẩn)</span></div>
-              <div class="od">Vẽ lại &amp; nén lại ảnh để phá watermark ẩn kiểu SynthID nằm trong điểm ảnh. Ảnh sẽ được re-encode.</div>
-            </div>
-          </label>
-          <div class="suboptions" id="subOpts">
-            <div class="sub-row">
-              <label>Định dạng xuất:
-                <select id="reFormat">
-                  <option value="image/png">PNG (không mất chất lượng)</option>
-                  <option value="image/jpeg" selected>JPG (nhẹ hơn)</option>
-                  <option value="image/webp">WEBP</option>
-                </select>
-              </label>
-              <label id="qualWrap">Chất lượng: <input type="range" id="reQual" min="70" max="100" value="92"> <span id="qualVal">92%</span></label>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="actions">
-      <button class="btn primary" id="cleanBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-        <span id="cleanLabel">Làm sạch &amp; tải về</span>
-      </button>
-      <button class="btn ghost" id="saveBtn" type="button" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
-        <span>Lưu vào Ảnh</span>
-      </button>
-      <span class="result-note" id="doneNote" role="status"></span>
-    </div>
-    <!-- iOS không hỗ trợ bảng chia sẻ (vd. trình duyệt trong app chat): nhấn giữ ảnh để lưu -->
-    <div class="ios-save" id="iosSave" hidden>
-      <p><b>Nhấn giữ ảnh bên dưới</b>, rồi chọn <b>Lưu vào Ảnh</b>.</p>
-      <img id="iosSaveImg" alt="Ảnh đã làm sạch">
+<div class="work">
+  <section class="stage" id="stage" aria-label="Ảnh">
+    <p class="notice" id="notice" role="status" hidden></p>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <button class="drop" id="empty" type="button"><span class="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><strong>Chọn ảnh hoặc kéo thả vào đây</strong><span class="sub">JPG, PNG, WebP. Mỗi lần một ảnh.</span></button>
+    <div id="full" class="group" hidden>
+      <div class="photo"><img id="photo" alt="Ảnh đã chọn"></div>
+      <div class="under"><span class="fname" id="fname"></span><button class="btn" id="swap" type="button">Đổi ảnh</button></div>
     </div>
   </section>
-
-  <div class="footnote">
-    <b>Lưu ý về watermark trong pixel.</b> Xoá metadata gỡ được chữ ký C2PA và mọi thông tin ẩn trong file. Nhưng một số dịch vụ nhúng thêm <span class="wm">watermark ẩn ngay trong điểm ảnh</span> — thứ này chỉ mờ đi khi bạn <b>xử lý lại pixel</b> (bật tuỳ chọn thứ hai), resize hoặc chụp lại màn hình, và không đảm bảo mất hoàn toàn.
-  </div>
-
-  <div class="audit">
-    <div class="ahead">
-      <div class="eyebrow">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        Cơ chế phát hiện
+  <section class="side" aria-label="Kết quả và tải về">
+    <div class="group" id="before"><p class="lab">Tool sẽ tìm và xoá</p>
+      <ul class="rows"><li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><b>Chữ ký nguồn gốc AI (C2PA)</b><span>Khai báo ảnh do AI tạo</span></div></li><li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><b>Vị trí chụp (GPS)</b><span>Toạ độ nơi chụp ảnh</span></div></li><li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><b>Thiết bị và phần mềm (EXIF)</b><span>Tên máy, ngày giờ, ứng dụng</span></div></li></ul></div>
+    <div class="group" id="after" role="status" hidden><div><p class="lab" id="verdict"></p><p class="muted" id="verdictText"></p></div><ul class="rows" id="findings"></ul></div>
+    <div class="group">
+      <label class="check"><input type="checkbox" id="optReenc"><span>Xử lý cả watermark ẩn trong điểm ảnh<br><span class="muted">Ảnh sẽ được nén lại. Không đảm bảo xoá hết.</span></span></label>
+      <div class="group" id="subOpts" hidden>
+        <div class="field"><label for="reFormat">Định dạng tải về</label><select class="input" id="reFormat"><option value="image/jpeg" selected>JPG, nhẹ</option><option value="image/png">PNG, giữ nguyên chất lượng</option><option value="image/webp">WebP, nhẹ nhất</option></select></div>
+        <label class="range" id="qualWrap"><span>Chất lượng <b id="qualVal">92%</b></span><input type="range" id="reQual" min="70" max="100" value="92"></label>
       </div>
-      <h3>Chúng tôi soi gì để nghi ngờ một ảnh do AI tạo?</h3>
-      <p>PixClean quét sâu vào cấu trúc file để tìm các dấu hiệu kỹ thuật dưới đây — toàn bộ chạy ngay trong trình duyệt, ảnh không rời khỏi máy bạn.</p>
     </div>
-    <div class="audit-groups">
-
-      <div class="agroup">
-        <h4><span class="num">01</span> Chữ ký nguồn gốc (C2PA / Provenance)</h4>
-        <ul class="acheck">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Manifest <b>C2PA</b> nhúng trong file — chunk <code>caBX</code> (PNG) hoặc segment <code>APP11</code>/JUMBF (JPEG)</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Nhãn <code>digitalSourceType = trainedAlgorithmicMedia</code> — khai báo "tạo bởi thuật toán"</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Chữ ký số của nhà phát hành: <b>OpenAI</b>, Google, Adobe — ký qua CA <code>SSL.com&nbsp;C2PA</code></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Assertion <code>c2pa.actions</code> ghi hành động <code>created</code> / <code>converted</code></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Timestamp TSA &amp; chuỗi chứng chỉ (certificate chain) đi kèm</li>
-        </ul>
-      </div>
-
-      <div class="agroup">
-        <h4><span class="num">02</span> Metadata do công cụ AI sinh</h4>
-        <ul class="acheck">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Trường <code>softwareAgent</code> / EXIF <b>Software</b>: <code>gpt-image</code>, <code>DALL·E</code>, <code>Firefly</code>, <code>Midjourney</code>…</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>XMP <code>Iptc4xmpExt:DigitalSourceType</code>, <code>dc:creator</code> bất thường</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Chunk <code>tEXt</code>/<code>iTXt</code> chứa <b>prompt</b> hoặc <code>parameters</code> (Stable Diffusion / A1111 nhét prompt vào ảnh)</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Comment <code>COM</code> trong JPEG ghi tên model / seed</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Thiếu hẳn EXIF máy ảnh thật — không có Make/Model, ống kính, ISO, khẩu độ</li>
-        </ul>
-      </div>
-
-      <div class="agroup">
-        <h4><span class="num">03</span> Watermark ẩn trong điểm ảnh</h4>
-        <ul class="acheck">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><b>SynthID</b> (Google Imagen / Gemini) — watermark thống kê nhúng thẳng vào pixel</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Assertion <code>c2pa.watermark</code> / soft-binding <code>unbounded</code></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Mẫu tần số bất thường khi phân tích DCT / FFT</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Nhiễu đồng đều đặc trưng của bộ giải mã diffusion</li>
-        </ul>
-      </div>
-
-      <div class="agroup">
-        <h4><span class="num">04</span> Dấu hiệu cấu trúc &amp; thống kê</h4>
-        <ul class="acheck">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Kích thước "tròn" đặc trưng model: <code>1024×1024</code>, <code>1536×1024</code>, <code>1792×1024</code></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Profile màu <b>sRGB</b> đồng nhất, không có dữ liệu cảm biến</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Thiếu bảng lượng tử hoá (quantization table) đặc trưng của hãng máy</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Hash nội dung khớp soft-binding khai báo trong manifest</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Chunk / cờ hiệu lạ không thuộc chuẩn ảnh — dấu tay của trình tạo</li>
-        </ul>
-      </div>
-
+    <div class="group">
+      <button class="btn-main" id="pick" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Chọn ảnh</span></button>
+      <button class="btn-main" id="cleanBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M4 20h16"/></svg><span id="cleanLabel">Làm sạch và tải về</span></button>
+      <button class="btn" id="saveBtn" type="button" hidden>Lưu vào Ảnh</button>
+      <p class="muted" id="doneNote" role="status"></p>
+      <!-- iOS không hỗ trợ bảng chia sẻ (vd. trình duyệt trong app chat): nhấn giữ ảnh để lưu -->
+      <div class="group" id="iosSave" hidden><p><b>Nhấn giữ ảnh bên dưới</b>, rồi chọn <b>Lưu vào Ảnh</b>.</p><img id="iosSaveImg" alt="Ảnh đã làm sạch" style="border-radius:10px"></div>
     </div>
-    <div class="afoot">⚠ Không dấu hiệu đơn lẻ nào là bằng chứng tuyệt đối — PixClean tổng hợp nhiều tín hiệu để tăng độ tin cậy, và cho phép bạn xoá sạch chúng chỉ với một cú bấm.</div>
-  </div>
-
+    <div class="group" style="gap:6px"><p class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Xử lý ngay trên trình duyệt, không lưu trữ ở bất cứ đâu.</span></p>
+    <p class="used" id="usage" hidden>Đã xử lý <b id="usageCount"></b> ảnh cho mọi người.</p></div>
+  </section>
 </div>
-<!-- Footer tự động inject bởi /shared/vig-tools.js -->
 
+<section class="info"><h2>Cách xoá metadata ảnh online</h2><div>
+<ol><li><span>Chọn ảnh JPG, PNG hoặc WebP từ máy.</span></li><li><span>Xem danh sách thông tin ẩn mà PixClean tìm thấy.</span></li><li><span>Bấm Làm sạch và tải về. Trên iPhone, chọn Lưu hình ảnh để đưa vào Photos.</span></li></ol>
+</div></section>
+<section class="info"><h2>PixClean tìm và xoá những gì?</h2><div>
+<p>Mỗi tấm ảnh có thể mang theo thông tin mà mắt thường không thấy.</p><ul><li><strong>C2PA (Content Credentials):</strong> chữ ký số khai báo ảnh do ChatGPT, Gemini hay Firefly tạo ra.</li><li><strong>EXIF và GPS:</strong> tên máy, ngày giờ và toạ độ nơi chụp.</li><li><strong>XMP, IPTC:</strong> tên phần mềm, tác giả, nguồn ảnh.</li><li><strong>Chú thích ẩn:</strong> có khi chứa cả prompt và seed của Stable Diffusion.</li></ul>
+</div></section>
+<section class="info"><h2>Metadata khác gì watermark ẩn SynthID?</h2><div>
+<p>Metadata nằm trong file nên xoá được mà không đụng tới điểm ảnh. SynthID của Google nằm ngay trong điểm ảnh, chỉ mờ đi khi ảnh được xử lý lại, và không công cụ nào đảm bảo xoá hết.</p>
+</div></section>
+<section class="info"><h2>Câu hỏi thường gặp</h2><div>
+<div class="faq"><h3>Xoá metadata có làm giảm chất lượng ảnh không?</h3><p>Không. PixClean chỉ bỏ phần thông tin ẩn, điểm ảnh giữ nguyên. Ảnh chỉ bị nén lại khi bạn bật tuỳ chọn xử lý watermark ẩn.</p></div>
+<div class="faq"><h3>Xoá xong, mạng xã hội còn gắn nhãn AI không?</h3><p>Vẫn có thể. Nền tảng có cách nhận diện riêng ngoài metadata. Nếu nơi đăng yêu cầu khai báo ảnh AI, bạn vẫn nên khai báo.</p></div>
+<div class="faq"><h3>Vì sao nên xoá vị trí GPS trước khi đăng ảnh?</h3><p>Ảnh chụp bằng điện thoại có thể lưu toạ độ nhà hoặc văn phòng. Người nhận được file gốc sẽ xem được toạ độ đó.</p></div>
+</div></section>
+
+<section class="more"><h2>Dùng tiếp</h2><div><a href="/pixoptimizer/"><span class="tile" style="width:44px;height:44px;background:#A3510B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l4.5-6 3.5 4.5 2.5-3L20 16"/><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/></svg></span><span><b>PixOptimizer</b><small>Nén ảnh nhẹ hơn 80%, vẫn sắc nét</small></span></a><a href="/pixmark/"><span class="tile" style="width:44px;height:44px;background:#0F766E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.29-.73-1.77Z"/><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13"/></svg></span><span><b>PixMark</b><small>Đóng dấu tên, thương hiệu lên ảnh</small></span></a></div></section>
+</main>
+
+<!-- Header, footer, góp ý, đánh giá -->
+<script src="/shared/vig-tools.js?v=20261226" defer></script>
 <script>
 (function(){
 "use strict";
-
-/* Light-only — đồng bộ chuẩn VIG Tools (data-theme="light" đã khoá ở <html>) */
+function $(id){ return document.getElementById(id); }
 
 /* ---------- Usage counter (đếm lượt dùng, tổng chung qua count.php) ---------- */
 var USAGE_URL='count.php';
 function showUsage(n){
-  if(typeof n!=='number'||n<0) return; // luôn hiện (kể cả 0); chỉ ẩn khi lỗi mạng
-  document.getElementById('usageCount').textContent=n.toLocaleString('vi-VN');
-  document.getElementById('usage').hidden=false;
+  if(typeof n!=='number'||n<1) return;
+  $('usageCount').textContent=n.toLocaleString('vi-VN');
+  $('usage').hidden=false;
 }
 function fetchUsage(hit){
   fetch(USAGE_URL+(hit?'?hit=1':''),{cache:'no-store'})
@@ -424,7 +123,7 @@ fetchUsage(false); // tải tổng khi mở trang
 function bumpUsage(){ fetchUsage(true); }
 
 /* ---------- Helpers ---------- */
-function fmtBytes(n){ if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1)+' KB'; return (n/1048576).toFixed(2)+' MB'; }
+function fmtBytes(n){ if(n<1024) return n+' B'; var mb=n>=1048576; return (n/(mb?1048576:1024)).toLocaleString('vi-VN',{maximumFractionDigits:mb?2:1})+(mb?' MB':' KB'); }
 function bytesToLatin1(u8,start,len){ var s=''; var end=Math.min(start+len,u8.length); for(var i=start;i<end;i++) s+=String.fromCharCode(u8[i]); return s; }
 function u32be(u8,o){ return (u8[o]<<24 | u8[o+1]<<16 | u8[o+2]<<8 | u8[o+3])>>>0; }
 
@@ -453,7 +152,7 @@ function describeAI(hits){
 var PNG_KEEP={IHDR:1,PLTE:1,IDAT:1,IEND:1,tRNS:1,gAMA:1,cHRM:1,sRGB:1,iCCP:1,bKGD:1,pHYs:1,sBIT:1,hIST:1};
 function parsePNG(u8){
   var findings=[], keepChunks=[], i=8, ok=true;
-  var PNG_LABEL={ caBX:'C2PA / Content Credentials', tEXt:'Chú thích văn bản (tEXt)', iTXt:'Chú thích văn bản (iTXt)', zTXt:'Chú thích nén (zTXt)', eXIf:'Dữ liệu EXIF', tIME:'Thời gian sửa đổi', iCCP:'Hồ sơ màu ICC' };
+  var PNG_LABEL={ caBX:'Chữ ký nguồn gốc (C2PA)', tEXt:'Chú thích văn bản (tEXt)', iTXt:'Chú thích văn bản (iTXt)', zTXt:'Chú thích nén (zTXt)', eXIf:'Thiết bị và phần mềm (EXIF)', tIME:'Thời gian sửa đổi', iCCP:'Hồ sơ màu ICC' };
   while(i+8<=u8.length){
     var len=u32be(u8,i); var type=bytesToLatin1(u8,i+4,4);
     if(len<0 || i+12+len>u8.length){ ok=false; break; }
@@ -464,9 +163,9 @@ function parsePNG(u8){
       var ai=scanAI(payload+type);
       var label = PNG_LABEL[type] || ('Chunk phụ “'+type+'”');
       var detail;
-      if(ai.length){ detail='Khai báo: '+describeAI(ai).join(', '); }
-      else if(type==='tEXt'||type==='iTXt'||type==='zTXt'){ var k=payload.split(' ')[0]; detail='Khoá: '+(k||'—'); }
-      else if(type==='eXIf'){ detail='Thông tin máy/ngày chụp, có thể gồm GPS'; }
+      if(ai.length){ detail='Ghi rõ: '+describeAI(ai).join(', '); }
+      else if(type==='tEXt'||type==='iTXt'||type==='zTXt'){ var k=payload.split('\0')[0]; detail='Khoá: '+(k||'không rõ'); }
+      else if(type==='eXIf'){ detail=exifDetail(u8,dataStart,dataStart+len); }
       else { detail='Dữ liệu không thuộc hình ảnh'; }
       findings.push({label:label,type:ai.length?'ai':'meta',detail:detail,size:len,ai:ai.length>0});
     } else {
@@ -488,22 +187,22 @@ function parsePNG(u8){
   };
 }
 
-// Hướng xoay (1-8) ghi trong segment EXIF của JPEG; o = vị trí marker. Không đọc được -> 1.
-function exifOrientation(u8,o,segEnd){
-  var t=o+10; // FFE1 + độ dài + "Exif\0\0"
-  if(t+8>segEnd) return 1;
+// Tìm một thẻ trong IFD đầu của EXIF; t = đầu khối TIFF. Trả về giá trị 16 bit, không có -> 0.
+function exifTag(u8,t,segEnd,tag){
+  if(t+8>segEnd) return 0;
   var le=u8[t]===0x49;
   function u16(p){ return le ? u8[p]|u8[p+1]<<8 : u8[p]<<8|u8[p+1]; }
   function u32(p){ return le ? (u16(p)+u16(p+2)*65536) : (u16(p)*65536+u16(p+2)); }
   var ifd=t+u32(t+4);
-  if(ifd+2>segEnd) return 1;
+  if(ifd+2>segEnd) return 0;
   for(var n=u16(ifd),k=0;k<n;k++){
     var e=ifd+2+k*12;
-    if(e+12>segEnd) return 1;
-    if(u16(e)===0x0112){ var v=u16(e+8); return v>=1&&v<=8?v:1; }
+    if(e+12>segEnd) return 0;
+    if(u16(e)===tag) return u16(e+2)===4?u32(e+8):u16(e+8);
   }
-  return 1;
+  return 0;
 }
+function exifDetail(u8,t,end){ return exifTag(u8,t,end,0x8825) ? 'Có toạ độ GPS nơi chụp, kèm thông tin máy' : 'Tên máy, ngày giờ, phần mềm'; }
 // Segment EXIF tối thiểu, chỉ chứa hướng xoay. Thiếu nó, ảnh chụp dọc bằng điện thoại sẽ nằm ngang.
 function orientationSegment(v){
   return new Uint8Array([0xFF,0xE1,0,34, 0x45,0x78,0x69,0x66,0,0, 0x4D,0x4D,0,42,0,0,0,8, 0,1, 0x01,0x12,0,3,0,0,0,1,0,v,0,0, 0,0,0,0]);
@@ -529,14 +228,15 @@ function parseJPEG(u8){
     var isMeta=false, label='', detail='', ai=[], replace=null;
     if(marker===0xE1){ // APP1
       if(payloadStr.indexOf('Exif')===0){
-        var ori=exifOrientation(u8,i,segEnd);
-        if(ori>1&&!oriKept){ replace=orientationSegment(ori); oriKept=true; }
+        var tiff=i+10; // FFE1 + độ dài + "Exif\0\0"
+        var ori=exifTag(u8,tiff,segEnd,0x0112);   // hướng xoay 1-8
+        if(ori>1&&ori<=8&&!oriKept){ replace=orientationSegment(ori); oriKept=true; }
         isMeta=!(replace&&segEnd-i===replace.length&&sameBytes(u8,i,replace)); // chỉ có hướng xoay = đã sạch
-        label='Dữ liệu EXIF'; detail='Máy ảnh, ngày chụp, có thể gồm toạ độ GPS'; if(/gps/i.test(payloadStr)) detail='⚠ Chứa toạ độ GPS + thông tin máy chụp'; }
-      else if(payloadStr.toLowerCase().indexOf('http://ns.adobe.com/xap')>=0||payloadStr.toLowerCase().indexOf('xmpmeta')>=0){ isMeta=true; label='XMP metadata'; ai=scanAI(payloadStr); detail=ai.length?('Khai báo: '+describeAI(ai).join(', ')):'Thông tin chỉnh sửa / phần mềm'; }
+        label='Thiết bị và phần mềm (EXIF)'; detail=exifDetail(u8,tiff,segEnd); }
+      else if(payloadStr.toLowerCase().indexOf('http://ns.adobe.com/xap')>=0||payloadStr.toLowerCase().indexOf('xmpmeta')>=0){ isMeta=true; label='XMP metadata'; ai=scanAI(payloadStr); detail=ai.length?('Ghi rõ: '+describeAI(ai).join(', ')):'Thông tin chỉnh sửa / phần mềm'; }
       else { isMeta=true; label='APP1'; detail='Metadata ứng dụng'; }
     } else if(marker===0xEB){ // APP11 JUMBF / C2PA
-      isMeta=true; label='C2PA / Content Credentials'; ai=scanAI(payloadStr); detail=ai.length?('Khai báo: '+describeAI(ai).join(', ')):'Chữ ký nguồn gốc nội dung (JUMBF)'; if(!ai.length) ai=['c2pa'];
+      isMeta=true; label='Chữ ký nguồn gốc (C2PA)'; ai=scanAI(payloadStr); detail=ai.length?('Ghi rõ: '+describeAI(ai).join(', ')):'Chữ ký nguồn gốc nội dung (JUMBF)'; if(!ai.length) ai=['c2pa'];
     } else if(marker===0xED){ // APP13 IPTC/Photoshop
       isMeta=true; label='IPTC / Photoshop'; detail='Chú thích, tác giả, bản quyền';
     } else if(marker===0xEE){ // APP14 Adobe
@@ -579,9 +279,9 @@ function parseWEBP(u8){
     if(i+8+size>u8.length){ ok=false; break; }
     var chunk=u8.subarray(i,i+8+padded);
     var lc=fourcc.trim().toUpperCase();
-    if(lc==='EXIF'||lc==='XMP'){
-      var pl=bytesToLatin1(u8,i+8,Math.min(size,4096)); var ai=scanAI(pl);
-      findings.push({label:lc==='EXIF'?'Dữ liệu EXIF':'XMP metadata',type:ai.length?'ai':'meta',detail:ai.length?('Khai báo: '+describeAI(ai).join(', ')):(lc==='EXIF'?'Máy ảnh, ngày chụp, có thể gồm GPS':'Thông tin chỉnh sửa'),size:size,ai:ai.length>0});
+    if(lc==='EXIF'||lc==='XMP'||lc==='C2PA'){
+      var pl=bytesToLatin1(u8,i+8,Math.min(size,4096)); var ai=lc==='C2PA'?['c2pa']:scanAI(pl);
+      findings.push({label:lc==='C2PA'?'Chữ ký nguồn gốc (C2PA)':lc==='EXIF'?'Thiết bị và phần mềm (EXIF)':'XMP metadata',type:ai.length?'ai':'meta',detail:ai.length?('Ghi rõ: '+describeAI(ai).join(', ')):(lc==='EXIF'?exifDetail(u8,i+8+(pl.indexOf('Exif')===0?6:0),i+8+size):'Thông tin chỉnh sửa, phần mềm'),size:size,ai:ai.length>0});
     } else {
       if(fourcc==='VP8X') vp8xIdx=keep.length;
       keep.push({fourcc:fourcc,chunk:chunk});
@@ -620,118 +320,63 @@ function parseAny(u8,mime){
   return null;
 }
 
-/* ---------- UI wiring ---------- */
-var drop=document.getElementById('drop'), fileInput=document.getElementById('file');
-var resultEl=document.getElementById('result');
-var current=null; // {u8,parsed,file,width,height}
+/* ---------- Giao diện ---------- */
+var ICON_WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg>', ICON_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+var current=null; // {u8,parsed,file,url}
+var fileInput=$('file'), stage=$('stage');
 
 function openPicker(){ fileInput.click(); }
-drop.addEventListener('click',openPicker);
-drop.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openPicker(); }});
-fileInput.addEventListener('change',function(){ if(fileInput.files&&fileInput.files[0]) handleFile(fileInput.files[0]); });
-['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('drag');}); });
-['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('drag');}); });
-drop.addEventListener('drop',function(e){ var f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) handleFile(f); });
+$('empty').addEventListener('click',openPicker);
+$('pick').addEventListener('click',openPicker);
+$('swap').addEventListener('click',openPicker);
+fileInput.addEventListener('change',function(){ if(fileInput.files[0]) handleFile(fileInput.files[0]); fileInput.value=''; });
+['dragenter','dragover'].forEach(function(ev){ stage.addEventListener(ev,function(e){ e.preventDefault(); stage.classList.add('over'); }); });
+['dragleave','drop'].forEach(function(ev){ stage.addEventListener(ev,function(e){ e.preventDefault(); stage.classList.remove('over'); }); });
+stage.addEventListener('drop',function(e){ var f=e.dataTransfer.files[0]; if(f) handleFile(f); });
 
-document.getElementById('optReenc').addEventListener('change',function(){ document.getElementById('subOpts').classList.toggle('show',this.checked); updateCleanLabel(); });
-document.getElementById('optMeta').addEventListener('change',updateCleanLabel);
-document.getElementById('reFormat').addEventListener('change',function(){ document.getElementById('qualWrap').style.display = this.value==='image/png'?'none':'flex'; });
-document.getElementById('reQual').addEventListener('input',function(){ document.getElementById('qualVal').textContent=this.value+'%'; });
-document.getElementById('cleanBtn').addEventListener('click',doClean);
-document.getElementById('saveBtn').addEventListener('click',function(){ shareReady(true); });
-['optMeta','optReenc','reFormat','reQual'].forEach(function(id){ document.getElementById(id).addEventListener('change',clearReady); });
+$('optReenc').addEventListener('change',function(){ $('subOpts').hidden=!this.checked; });
+$('reFormat').addEventListener('change',function(){ $('qualWrap').hidden=this.value==='image/png'; });
+$('reQual').addEventListener('input',function(){ $('qualVal').textContent=this.value+'%'; });
+$('cleanBtn').addEventListener('click',doClean);
+$('saveBtn').addEventListener('click',function(){ shareReady(true); });
+['optReenc','reFormat','reQual'].forEach(function(id){ $(id).addEventListener('change',function(){ clearReady(); setNote(''); }); });
 
-function reset(){
-  clearReady();
-  current=null; fileInput.value=''; resultEl.classList.remove('show');
-  document.getElementById('doneNote').textContent=''; document.getElementById('doneNote').className='result-note';
-  window.scrollTo({top:0,behavior:'smooth'});
-}
+function notice(text){ $('notice').textContent=text; $('notice').hidden=!text; }
 
 function handleFile(file){
-  if(!/image\/(png|jpeg|webp)/.test(file.type) && !/\.(png|jpe?g|webp)$/i.test(file.name)){
-    alert('Vui lòng chọn ảnh PNG, JPG hoặc WEBP.'); return;
-  }
-  clearReady();
-  bumpUsage(); // thả ảnh hợp lệ = tính 1 lượt
-  var reader=new FileReader();
-  reader.onload=function(){
-    var u8=new Uint8Array(reader.result);
-    var parsed=parseAny(u8,file.type);
-    current={u8:u8,parsed:parsed,file:file,width:0,height:0};
-    // preview + dimensions
-    var url=URL.createObjectURL(file);
-    var img=new Image();
-    img.onload=function(){ current.width=img.naturalWidth; current.height=img.naturalHeight; document.getElementById('mDim').textContent=img.naturalWidth+' × '+img.naturalHeight+' px'; URL.revokeObjectURL(url); };
-    img.src=url;
-    document.getElementById('thumb').src=url;
+  if(!/image\/(png|jpeg|webp)/.test(file.type) && !/\.(png|jpe?g|webp)$/i.test(file.name)){ notice('Chỉ nhận ảnh JPG, PNG hoặc WebP.'); return; }
+  notice(''); clearReady(); setNote('');
+  bumpUsage(); // chọn ảnh hợp lệ = tính 1 lượt
+  file.arrayBuffer().then(function(buf){
+    var u8=new Uint8Array(buf);
+    if(current) URL.revokeObjectURL(current.url);
+    current={u8:u8,parsed:parseAny(u8,file.type),file:file,url:URL.createObjectURL(file)};
     render();
-  };
-  reader.readAsArrayBuffer(file);
+  }).catch(function(){ notice('Không đọc được file này, thử ảnh khác nhé.'); });
 }
 
 function render(){
-  var f=current.file, parsed=current.parsed;
-  document.getElementById('mName').textContent=f.name;
-  document.getElementById('mType').textContent=parsed?parsed.format:(f.type||'—');
-  document.getElementById('mSize').textContent=fmtBytes(f.size);
-  document.getElementById('mDim').textContent='đang đọc…';
-
-  var findings = parsed? parsed.findings : [];
-  var aiFound = findings.some(function(x){return x.ai;});
-  var metaFound = findings.length>0;
-
-  // verdict
-  var v=document.getElementById('verdict'), vic=document.getElementById('verdictIcon');
-  var vt=document.getElementById('verdictTitle'), vx=document.getElementById('verdictText');
-  var ICON_WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
-  var ICON_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5 12 3l9 2.5v6c0 5-3.7 8.4-9 9.5-5.3-1.1-9-4.5-9-9.5z"/><path d="m8.5 12 2.4 2.4L15.8 9.5"/></svg>';
-  if(aiFound){
-    v.className='verdict detected'; vic.innerHTML=ICON_WARN;
-    vt.textContent='Phát hiện dấu vết AI';
-    vx.textContent='File này chứa chữ ký khai báo được tạo bởi AI. Bạn có thể xoá sạch bên dưới.';
-  } else if(metaFound){
-    v.className='verdict detected'; vic.innerHTML=ICON_WARN;
-    vt.textContent='Phát hiện metadata ẩn';
-    vx.textContent='Không thấy chữ ký AI, nhưng file mang theo metadata (EXIF/GPS/chú thích) nên xoá trước khi chia sẻ.';
-  } else {
-    v.className='verdict clean'; vic.innerHTML=ICON_OK;
-    vt.textContent= parsed? 'Sạch — không thấy dấu vết' : 'Không đọc được metadata';
-    vx.textContent= parsed? 'Không tìm thấy C2PA/EXIF/chú thích nào. Bạn vẫn có thể xử lý lại pixel nếu muốn chắc chắn.' : 'Định dạng không phân tích được. Dùng “Xử lý lại pixel” để tạo bản sạch hoàn toàn.';
-  }
-
-  // findings list
-  var ul=document.getElementById('findings'); ul.innerHTML='';
-  document.getElementById('fCount').textContent = findings.length? (findings.length+' mục') : '';
-  if(!findings.length){
-    var li=document.createElement('li'); li.className=''; li.innerHTML='<div class="empty">Không tìm thấy metadata nào trong file.</div>'; ul.appendChild(li);
-  } else {
-    findings.forEach(function(x){
-      var li=document.createElement('li');
-      li.innerHTML='<span class="chip '+(x.ai?'ai':'meta')+'">'+(x.ai?'AI':'META')+'</span>'+
-        '<div class="ftxt"><div class="ft">'+escapeHtml(x.label)+'</div><div class="fd">'+escapeHtml(x.detail)+'</div></div>'+
-        '<span class="fsize mono">'+fmtBytes(x.size)+'</span>';
-      ul.appendChild(li);
-    });
-  }
-  // default: if no parseable metadata, suggest re-encode
-  if(!parsed){ document.getElementById('optReenc').checked=true; document.getElementById('subOpts').classList.add('show'); }
-  updateCleanLabel();
-  resultEl.classList.add('show');
-  document.getElementById('doneNote').textContent=''; document.getElementById('doneNote').className='result-note';
-  resultEl.scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-function updateCleanLabel(){
-  var meta=document.getElementById('optMeta').checked, re=document.getElementById('optReenc').checked;
-  var lbl=document.getElementById('cleanLabel');
-  var action=IS_IOS?'lưu ảnh':'tải về';
-  lbl.textContent=(re?'Xử lý lại & ':'Làm sạch & ')+action;
-  document.getElementById('cleanBtn').disabled = !meta && !re;
+  var it=current, parsed=it.parsed, list=parsed?parsed.findings:[];
+  var info=it.file.name+', '+fmtBytes(it.file.size);
+  $('fname').textContent=info;
+  $('photo').onload=function(){ if(current===it) $('fname').textContent=info+', '+this.naturalWidth+' × '+this.naturalHeight+' px'; };
+  $('photo').src=it.url;
+  $('verdict').textContent=!parsed?'Không đọc được cấu trúc file':list.length?'Tìm thấy '+list.length+' thông tin ẩn':'Ảnh sạch, không thấy thông tin ẩn';
+  $('verdictText').textContent=!parsed?'Tool sẽ vẽ lại ảnh để tạo một bản sạch.'
+    :list.some(function(x){ return x.ai; })?'Trong đó có dấu hiệu khai báo ảnh do AI tạo.'
+    :list.length?'Không thấy chữ ký AI, nhưng nên xoá trước khi chia sẻ.'
+    :'Không có C2PA, EXIF hay chú thích nào. Watermark ẩn trong điểm ảnh thì tool không nhìn thấy được.';
+  $('findings').innerHTML=list.map(function(x){
+    return '<li class="warn">'+ICON_WARN+'<div><b>'+escapeHtml(x.label)+'</b><span>'+escapeHtml(x.detail)+', '+fmtBytes(x.size)+'</span></div></li>';
+  }).join('');
+  $('findings').hidden=!list.length;
+  var re=$('optReenc'); re.disabled=!parsed; if(!parsed) re.checked=true;   // không phân tích được thì bắt buộc vẽ lại
+  $('subOpts').hidden=!re.checked;
+  $('empty').hidden=$('before').hidden=$('pick').hidden=true;
+  $('full').hidden=$('after').hidden=$('cleanBtn').hidden=false;
 }
 
 function escapeHtml(s){ return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-
 function baseName(name){ return name.replace(/\.[^.]+$/,''); }
 function extFor(mime){ return mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg'; }
 
@@ -751,13 +396,13 @@ var ready=null; // ảnh đã xử lý, đang chờ lưu: {file,url,done}
 function clearReady(){
   if(ready&&ready.url) URL.revokeObjectURL(ready.url);
   ready=null;
-  document.getElementById('saveBtn').hidden=true;
-  document.getElementById('iosSave').hidden=true;
-  document.getElementById('iosSaveImg').removeAttribute('src');
+  $('saveBtn').hidden=true;
+  $('iosSave').hidden=true;
+  $('iosSaveImg').removeAttribute('src');
 }
 
 function setNote(text){
-  var note=document.getElementById('doneNote'); note.className='result-note'; note.textContent=text;
+  $('doneNote').textContent=text;
 }
 
 // Giao ảnh cho người dùng; done() chỉ chạy khi ảnh đã thực sự được giao.
@@ -773,7 +418,7 @@ function deliver(blob,filename,done){
 function shareReady(fromSaveBtn){
   if(!ready) return;
   var item=ready;
-  setNote('Chọn “Lưu hình ảnh” để lưu vào Ảnh.');
+  setNote('Chọn Lưu hình ảnh để lưu vào Ảnh.');
   // Chỉ truyền files: kèm title/text có thể làm mất mục "Lưu hình ảnh".
   navigator.share({files:[item.file]}).then(function(){
     if(ready===item) clearReady();
@@ -784,8 +429,8 @@ function shareReady(fromSaveBtn){
     if(name==='InvalidStateError') return; // bảng chia sẻ đang mở
     // Người dùng đóng bảng, hoặc xử lý lâu quá nên Safari đòi chạm lại
     if(name==='AbortError' || (name==='NotAllowedError'&&!fromSaveBtn)){
-      document.getElementById('saveBtn').hidden=false;
-      setNote('Ảnh đã sẵn sàng. Bấm “Lưu vào Ảnh”, rồi chọn “Lưu hình ảnh”.');
+      $('saveBtn').hidden=false;
+      setNote('Ảnh đã sẵn sàng. Bấm Lưu vào Ảnh, rồi chọn Lưu hình ảnh.');
       return;
     }
     showHoldToSave();
@@ -795,9 +440,9 @@ function shareReady(fromSaveBtn){
 function showHoldToSave(){
   var item=ready;
   item.url=URL.createObjectURL(item.file);
-  document.getElementById('saveBtn').hidden=true;
-  document.getElementById('iosSaveImg').src=item.url;
-  document.getElementById('iosSave').hidden=false;
+  $('saveBtn').hidden=true;
+  $('iosSaveImg').src=item.url;
+  $('iosSave').hidden=false;
   item.done();
   setNote('Ảnh đã sẵn sàng bên dưới.');
 }
@@ -808,18 +453,19 @@ function trackEvent(name,params){ try{ if(typeof gtag==='function') gtag('event'
 function doClean(){
   if(!current) return;
   var src=current;
-  var meta=document.getElementById('optMeta').checked, re=document.getElementById('optReenc').checked;
-  var note=document.getElementById('doneNote'); note.className='result-note'; note.textContent='Đang xử lý…';
+  var re=$('optReenc').checked, note=$('doneNote'); note.textContent='Đang xử lý…';
 
   if(re){
     // canvas re-encode (also strips ALL metadata inherently)
-    var mime=document.getElementById('reFormat').value;
-    var qual=parseInt(document.getElementById('reQual').value,10)/100;
+    var mime=$('reFormat').value;
+    var qual=parseInt($('reQual').value,10)/100;
     var img=new Image();
     var url=URL.createObjectURL(current.file);
     img.onload=function(){
       var cv=document.createElement('canvas'); cv.width=img.naturalWidth; cv.height=img.naturalHeight;
-      var ctx=cv.getContext('2d'); ctx.drawImage(img,0,0);
+      var ctx=cv.getContext('2d');
+      if(mime==='image/jpeg'){ ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,cv.width,cv.height); } // JPG không có nền trong suốt
+      ctx.drawImage(img,0,0);
       URL.revokeObjectURL(url);
       cv.toBlob(function(blob){
         if(current!==src) return; // đã chọn ảnh khác trong lúc xử lý
@@ -836,7 +482,6 @@ function doClean(){
     img.src=url;
   } else {
     // strip metadata, keep pixels lossless
-    if(!current.parsed){ note.textContent='Định dạng này không xoá metadata trực tiếp được — hãy bật “Xử lý lại pixel”.'; return; }
     var out=current.parsed.clean();
     var type = current.parsed.format==='PNG'?'image/png':current.parsed.format==='JPEG'?'image/jpeg':'image/webp';
     var blob=new Blob([out],{type:type});
@@ -850,48 +495,11 @@ function doClean(){
 }
 
 function finishNote(oldSize,newSize,re){
-  var note=document.getElementById('doneNote'); note.className='result-note done';
   var saved=oldSize-newSize;
-  var msg='✓ '+(IS_IOS?'Đã xong':'Đã tải về')+' · <b>'+fmtBytes(newSize)+'</b>';
-  if(!re && saved>0) msg+=' (bỏ <b>'+fmtBytes(saved)+'</b> metadata)';
-  note.innerHTML=msg;
+  setNote((IS_IOS?'Đã xong':'Đã tải về')+', '+fmtBytes(newSize)+(!re&&saved>0?', bỏ '+fmtBytes(saved)+' thông tin ẩn.':'.'));
 }
-
+if(IS_IOS) $('cleanLabel').textContent='Làm sạch và lưu ảnh';
 })();
-</script>
-<!-- Shared header & footer (VIG Tools) -->
-<script src="/shared/vig-tools.js" defer></script>
-<!-- Customize header brand: PixClean · by VIG Digital · Star (chạy sau khi shared inject header) -->
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  var inner = document.querySelector('.vig-header .vig-header-inner');
-  var brand = document.querySelector('.vig-header .vig-header-brand');
-  if (!inner || !brand) return;
-
-  // Logo tool + tên (Fraunces) + by VIG Digital
-  brand.innerHTML =
-    '<div class="vig-header-mark" style="background:linear-gradient(150deg,var(--brand-bright),var(--brand))" aria-hidden="true">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5 12 3l9 2.5v6c0 5-3.7 8.4-9 9.5-5.3-1.1-9-4.5-9-9.5z"/><path d="m8.5 12 2.4 2.4L15.8 9.5"/></svg>' +
-    '</div>' +
-    '<span class="hb-name">PixClean</span><span class="hb-by">by VIG Digital</span><span class="hb-ver">v1.1</span>';
-
-  // Gom brand + star vào cụm trái
-  var left = document.createElement('div');
-  left.className = 'hb-left';
-  inner.insertBefore(left, brand);
-  left.appendChild(brand);
-
-  var star = document.createElement('span');
-  star.className = 'hb-star';
-  star.innerHTML = '<span class="hb-sep"></span>' +
-    '<a class="github-button" href="https://github.com/vigdigital/vig-pixclean" data-color-scheme="light" data-icon="octicon-star" data-show-count="true" aria-label="Star vigdigital/vig-pixclean on GitHub">Star</a>';
-  left.appendChild(star);
-
-  // Nạp github-buttons SAU khi star đã có trong DOM để nó render
-  var s = document.createElement('script');
-  s.async = true; s.src = 'https://buttons.github.io/buttons.js';
-  document.body.appendChild(s);
-});
 </script>
 </body>
 </html>
